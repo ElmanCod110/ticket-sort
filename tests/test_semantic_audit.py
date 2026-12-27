@@ -13,24 +13,71 @@ def record(**overrides):
     return value
 
 
+def codes(report):
+    return {
+        flag["code"]
+        for item in report["flagged_records"]
+        for flag in item["flags"]
+    }
+
+
 def test_clear_team_keyword_mismatch_is_flagged():
     report = audit_records([record(team="shipping")])
-    codes = {item["code"] for item in report["flagged_records"][0]["flags"]}
-    assert "team_signal_mismatch" in codes
+    assert "team_signal_mismatch" in codes(report)
 
 
 def test_high_urgency_without_phrase_is_review_signal_not_relabel():
     item = record(urgency="high")
     report = audit_records([item])
-    codes = {flag["code"] for flag in report["flagged_records"][0]["flags"]}
-    assert "high_without_explicit_signal" in codes
+    assert "high_without_explicit_signal" in codes(report)
     assert item["urgency"] == "high"
+
+
+def test_critical_deadline_and_business_impact_are_recognized():
+    report = audit_records([
+        record(
+            text="Our finance deadline is today and the account shuts off in two hours.",
+            urgency="high",
+        )
+    ])
+    assert "high_without_explicit_signal" not in codes(report)
+
+
+def test_outage_and_all_users_blocked_are_recognized():
+    report = audit_records([
+        record(
+            text="Everything is down and no one can access the service.",
+            urgency="high",
+        )
+    ])
+    assert "high_without_explicit_signal" not in codes(report)
+
+
+def test_negated_urgent_phrase_does_not_flag_low_urgency():
+    report = audit_records([
+        record(
+            text="Not urgent at all, just noticed a minor tooltip alignment issue.",
+            urgency="low",
+        )
+    ])
+    assert "low_with_high_urgency_signal" not in codes(report)
+
+
+def test_bare_now_does_not_flag_low_urgency():
+    report = audit_records([
+        record(
+            text="الان حداقل مبلغ سبد خرید برای ارسال رایگان چقدر است؟",
+            language="fa",
+            team="shipping",
+            urgency="low",
+        )
+    ])
+    assert "low_with_high_urgency_signal" not in codes(report)
 
 
 def test_possible_personal_data_is_flagged_without_echoing_value():
     report = audit_records([record(text="Contact me at person@example.com about my invoice.")])
-    codes = {flag["code"] for flag in report["flagged_records"][0]["flags"]}
-    assert "possible_personal_data" in codes
+    assert "possible_personal_data" in codes(report)
     assert "person@example.com" not in str(report)
 
 
@@ -49,5 +96,4 @@ def test_near_duplicate_pair_is_flagged_on_both_records():
 
 def test_mixed_language_requires_both_scripts():
     report = audit_records([record(language="mixed", text="This is only English text.")])
-    codes = {flag["code"] for flag in report["flagged_records"][0]["flags"]}
-    assert "mixed_language_unconfirmed" in codes
+    assert "mixed_language_unconfirmed" in codes(report)
