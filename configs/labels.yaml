@@ -1,0 +1,16 @@
+team:
+  - billing
+  - technical
+  - refund
+  - shipping
+  - account
+  - other
+urgency:
+  - low
+  - medium
+  - high
+languages:
+  - fa
+  - en
+  - ar
+  - mixed
