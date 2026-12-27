@@ -10,9 +10,9 @@ from .label_validator import validate_record
 
 def write_jsonl(path: Path, records: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\\n") as handle:
+    with path.open("w", encoding="utf-8", newline="") as handle:
         for record in records:
-            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\\n")
+            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
 
 
 def validate_file(path: Path) -> tuple[int, list[str]]:
