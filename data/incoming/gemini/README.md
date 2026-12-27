@@ -1,12 +1,14 @@
 # Gemini-generated pilot data inbox
 
-This directory is a **staging area** for synthetic candidate data returned by Gemini.
+This directory stages synthetic candidate data returned by Gemini.
 
 - Prompt: [Gemini dataset-generation prompt](../../../docs/prompts/gemini_dataset_generation.md)
-- First batch destination: `pilot_batch_001.jsonl`
-- Expected format: exactly 50 JSONL records per batch.
+- Repository destination: `pilot_batch_001.jsonl`
+- Required Gemini artifact name: `ticket_sort_gemini_pilot_001.jsonl`
+- Expected size: exactly 500 JSONL records.
 - Every candidate must use `validation_status: "pending_review"`.
-- Do not edit, normalize, translate, or manually repair Gemini output before first submission. Preserve the raw response so we can inspect it.
-- Do not add real customer messages or personal data here.
+- Download the artifact from Gemini, then upload its contents as `pilot_batch_001.jsonl` in this directory using GitHub's file editor/upload flow.
+- Preserve the original output before review. Do not manually repair, normalize, translate, or relabel it.
+- Never put real customer messages or personal data in this directory.
 
-These records are untrusted candidates. They must pass the repository validator, deduplication, distribution checks, semantic review, and human approval before they can be used for training. A successful JSON/schema validation does not establish that the labels are correct.
+Gemini output is untrusted candidate data. It must pass repository validation, deduplication, distribution checks, semantic review, and human approval before use in training. Schema validity does not prove semantic label correctness.
