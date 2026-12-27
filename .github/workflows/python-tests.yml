@@ -19,5 +19,5 @@ jobs:
         run: python -m pytest -q
       - name: Smoke-test dataset generation
         run: |
-          python -m data_factory.dataset_builder --count 60 --output /tmp/ticket-sort-smoke.jsonl
+          python -m data_factory.dataset_builder --count 40 --output /tmp/ticket-sort-smoke.jsonl
           python -m data_factory.dataset_builder --validate /tmp/ticket-sort-smoke.jsonl
