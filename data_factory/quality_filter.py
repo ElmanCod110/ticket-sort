@@ -6,7 +6,7 @@ from .label_validator import validate_record
 
 
 def normalize_text(value: str) -> str:
-    return re.sub(r"\\s+", " ", value.casefold()).strip()
+    return re.sub(r"\s+", " ", value.casefold()).strip()
 
 
 def filter_records(records: Iterable[Mapping[str, object]]) -> tuple[list[dict], list[dict]]:
