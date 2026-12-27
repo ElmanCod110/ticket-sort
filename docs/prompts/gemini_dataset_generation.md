@@ -1,78 +1,117 @@
-# Gemini prompt — Ticket Sort multilingual synthetic dataset pilot
+# Gemini task: create a downloadable Ticket Sort dataset file (500 records)
 
-You are generating candidate training examples for **Ticket Sort**, a multilingual support-message classification dataset. This is a data-generation task, not a chatbot task.
+You are a synthetic-data generation engine for **Ticket Sort**, not a chatbot.
 
-## Your task
+## Mandatory deliverable
+Create and attach one actual downloadable UTF-8 file named `ticket_sort_gemini_pilot_001.jsonl`.
 
-Generate **exactly 50 distinct synthetic customer messages** for one pilot batch. The messages must sound like naturally written social-media comments or customer-support messages, not textbook examples or repeated templates.
+- The file must contain exactly 500 JSONL records: one valid JSON object per line, no array, no Markdown, no headings, no blank lines, and a final newline.
+- Use Gemini's file/artifact creation capability. Do not paste the dataset into chat, a code block, a table, or an array.
+- Do not provide a preview, partial file, or fabricated download link.
+- If this interface cannot create and attach a real downloadable `.jsonl` file, say so briefly and do not dump the records into chat.
+- UTF-8 encoding, no byte-order mark.
 
-Ticket Sort predicts two independent labels:
+## Labels
 
-### Team (choose exactly one)
+Choose exactly one team:
 - `billing`: charges, invoices, payment methods, subscription price, renewal, taxes, discounts.
-- `technical`: product errors, crashes, performance, outages, broken features, or failed application behavior.
-- `refund`: refund requests, refund eligibility/status, returning money, or cancellation when the desired outcome is money back.
+- `technical`: product errors, crashes, performance, outages, broken features, failed application behavior.
+- `refund`: refund requests/status, returning money, or cancellation when money back is the desired outcome.
 - `shipping`: dispatch, parcels, tracking, delivery status, missing or delayed shipments.
-- `account`: credentials, login identity, profile details, account access, or compromised accounts.
+- `account`: credentials, login identity, profile details, account access, compromised accounts.
 - `other`: general questions, suggestions, broad feedback, spam, or requests outside the other categories.
 
-Choose the team from the **primary requested outcome**, not from isolated keywords. Examples:
-- “I paid, but my subscription is still inactive” → `technical` when the requested fix is activation.
-- “I was charged twice” → `billing`.
-- “Cancel my plan and return the payment” → `refund`.
-- A password-reset page that crashes → `technical` if the failure is the central problem; otherwise `account`.
+Label the primary requested outcome, not isolated keywords. “I paid but my subscription is inactive” → `technical` if activation is the requested fix. “I was charged twice” → `billing`. “Cancel and return my payment” → `refund`. A crashing password-reset page → `technical` if the failure is central, otherwise `account`.
 
-### Urgency (choose independently)
-- `high`: explicit immediate impact, outage, severe business interruption, urgent language, or credible time-critical harm.
-- `medium`: a real obstacle or unresolved issue without clear critical impact.
-- `low`: general questions, suggestions, routine information requests, or non-urgent feedback.
+Choose urgency independently:
+- `high`: explicit immediate impact, outage, severe business interruption, urgent language, credible time-critical harm.
+- `medium`: real obstacle without clear critical impact.
+- `low`: general questions, suggestions, routine information, non-urgent feedback.
 
-**Do not infer urgency from team.** A technical issue can be low urgency; a billing question can be high urgency. Judge only the stated impact and language. Do not make every complaint urgent.
+Never infer urgency from team. Technical is not automatically high; billing is not automatically low. Do not inflate urgency to satisfy quotas.
 
-### Language
-Use exactly one:
+Language:
 - `fa`: Persian
 - `en`: English
 - `ar`: Arabic
-- `mixed`: genuine code-switching between at least two of these languages within the message. A product name or one borrowed word does not make a message mixed.
+- `mixed`: genuine code-switching between at least two of these languages; a product name or one borrowed word alone is not mixed.
 
-## Required batch composition
+## Exact distribution targets (500 records total)
 
-Across these 50 records:
-- Include all six team labels, with counts as even as possible.
-- Include all three urgency labels, with counts as even as possible.
-- Include all 18 team × urgency combinations at least twice where practical; never omit a combination merely because it is less common.
-- Language target: 25 Persian, 10 English, 10 Arabic, 5 genuinely mixed.
-- Vary message length, tone, punctuation, and writing style. Include concise messages, conversational messages, misspellings/typos, informal phrasing, polite requests, frustrated but non-abusive complaints, and a few ambiguous-looking examples whose primary intent is still labelable.
-- Avoid personal data, real names, phone numbers, email addresses, addresses, order IDs, account credentials, and real company/customer identities.
-- Do not copy or lightly paraphrase the examples in this prompt or common template-like examples.
-- Each message must express one primary request. Avoid multi-intent messages unless one requested outcome is clearly dominant.
-- Do not use repetitive openers or mechanically rotate label words.
+Language:
+- fa: 250
+- en: 100
+- ar: 100
+- mixed: 50
 
-## Exact output contract
+Team:
+- billing: 84
+- technical: 84
+- refund: 83
+- shipping: 83
+- account: 83
+- other: 83
 
-Return **exactly 50 lines of JSONL**. Each line must be one complete JSON object. Do not return Markdown fences, headings, explanations, numbering, comments, or blank lines. Do not wrap the records in a JSON array.
+Urgency:
+- low: 167
+- medium: 167
+- high: 166
 
-Every object must contain exactly these fields:
-- `id`: unique ID in this batch, formatted `TS-GEM-001-0001` through `TS-GEM-001-0050`.
-- `text`: the original synthetic message, with natural script and punctuation.
-- `language`: one of `fa`, `en`, `ar`, `mixed`.
-- `team`: one of the six team labels above.
-- `urgency`: `low`, `medium`, or `high`.
-- `source`: always `synthetic`.
-- `generator_version`: always `gemini-pilot-v1`.
-- `validation_status`: always `pending_review`. These examples have NOT been independently validated or human-reviewed.
-- `scenario_id`: a short stable family identifier. Use a distinct scenario family for each independent situation; if two messages are paraphrases of the same underlying situation, they must share the same scenario_id. Prefer 50 distinct scenario families.
-- `reviewer`: always `null`.
+Represent all 18 team × urgency combinations substantially and plausibly, aiming for 27–28 records per combination while matching the exact team and urgency totals. Across each language, cover multiple teams and urgency levels. Do not create contradictory text just to fill a quota.
 
-## Final self-check before responding
+## Naturalness, diversity, privacy
+- Write natural, contemporary social-media comments or customer-support messages, not textbook examples.
+- Vary length, vocabulary, syntax, punctuation, tone, formality, and writing style.
+- Include short and longer messages, colloquialisms, typos, missing punctuation, polite requests, frustrated but non-abusive complaints, and indirect phrasing.
+- Use natural Persian, English, and Arabic. For mixed records, use meaningful code-switching.
+- Cover diverse situations within each label. Avoid repetitive templates, mechanical rotations, and paraphrase clusters.
+- Each record should have one primary request.
+- Do not copy or lightly paraphrase examples from this prompt.
+- Do not include real names, phone numbers, emails, addresses, order IDs, credentials, account identifiers, real companies, or personal/sensitive information.
 
-1. Exactly 50 JSONL lines; valid JSON on every line.
-2. IDs are unique and sequential from 0001 to 0050.
-3. No extra or missing keys; all enum values are exact.
-4. Every record is synthetic and marked `pending_review`.
-5. Language and label distributions follow the targets as closely as possible.
-6. Urgency is independently justified by the message, not copied from the team label.
-7. No duplicates, near-duplicates, leaked prompt examples, or personal data.
+## Exact record schema
+Every line must be a JSON object with exactly these ten keys:
+```json
+{
+  "id": "TS-GEM-001-0001",
+  "text": "A natural synthetic customer message",
+  "language": "fa",
+  "team": "billing",
+  "urgency": "medium",
+  "source": "synthetic",
+  "generator_version": "gemini-pilot-v1",
+  "validation_status": "pending_review",
+  "scenario_id": "unique-scenario-family-0001",
+  "reviewer": null
+}
+```
 
-Output the JSONL only. If you cannot satisfy all constraints, still return the best valid 50-record batch and do not add commentary.
+Field rules:
+- id: sequential and unique from `TS-GEM-001-0001` through `TS-GEM-001-0500`, four-digit zero padding.
+- text: one non-empty original synthetic message.
+- language: exactly `fa`, `en`, `ar`, or `mixed`.
+- team: exactly `billing`, `technical`, `refund`, `shipping`, `account`, or `other`.
+- urgency: exactly `low`, `medium`, or `high`.
+- source: always `synthetic`.
+- generator_version: always `gemini-pilot-v1`.
+- validation_status: always `pending_review`; these records are NOT independently validated or human-reviewed.
+- scenario_id: stable identifier for the underlying situation. Prefer 500 distinct scenario families. Paraphrases of the same situation must share a scenario_id.
+- reviewer: always JSON null.
+
+## Required quality-control before attaching
+Actually verify all of the following; do not claim a check passed unless performed:
+1. Exactly 500 non-empty lines.
+2. Every line parses independently as JSON.
+3. Exactly the ten required keys per object.
+4. IDs sequential and unique, with no gaps.
+5. All enum and fixed metadata values valid.
+6. Language/team/urgency totals match the exact targets above.
+7. No exact duplicates or obvious near-duplicates.
+8. No obvious contradiction between text and labels.
+9. Urgency judged independently from team.
+10. No personal or identifying data.
+
+If a check fails, correct the dataset and rerun every check before attaching.
+
+## Final response
+Attach only the completed downloadable file `ticket_sort_gemini_pilot_001.jsonl`. Keep the chat response to a short confirmation. Never paste the 500 records into chat.
