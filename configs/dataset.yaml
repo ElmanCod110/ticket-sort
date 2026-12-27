@@ -1,6 +1,6 @@
 schema_version: "1.0"
 default_seed: 42
-default_count: 120
+default_count: 40
 supported_languages:
   - fa
   - en
