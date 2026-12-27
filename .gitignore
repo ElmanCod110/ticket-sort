@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+.DS_Store
+data/raw/*
+data/generated/*
+data/validated/*
+data/processed/*
+data/evaluation/*
+!data/**/.gitkeep
+*.onnx
+*.pt
+*.safetensors
