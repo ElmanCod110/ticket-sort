@@ -46,6 +46,6 @@ def test_jsonl_round_trip_and_validation(tmp_path):
 
 def test_malformed_jsonl_is_reported(tmp_path):
     path = tmp_path / "broken.jsonl"
-    path.write_text('{"id":\\n', encoding="utf-8")
+    path.write_text('{"id":' + chr(10), encoding="utf-8")
     count, errors = validate_file(path)
     assert count == 0 and len(errors) == 1
