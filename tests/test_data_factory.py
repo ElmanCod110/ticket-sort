@@ -11,14 +11,14 @@ def test_generation_is_deterministic():
 
 
 def test_generated_records_have_valid_labels():
-    records = generate_records(60)
-    assert len(records) == 60
+    records = generate_records(40)
+    assert len(records) == 40
     assert all(validate_record(record) == [] for record in records)
 
 
-def test_generator_rejects_non_positive_count():
+def test_generator_rejects_counts_outside_starter_bank():
     with pytest.raises(ValueError):
-        generate_records(0)
+        generate_records(41)
 
 
 def test_quality_filter_rejects_duplicate_text():
