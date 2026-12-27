@@ -36,6 +36,32 @@ Language:
 - `ar`: Arabic
 - `mixed`: genuine code-switching between at least two of these languages; a product name or one borrowed word alone is not mixed.
 
+## Pilot-review calibration (required)
+
+Choose the team from the user's primary requested outcome, not from every topic word in the message. Examples:
+- A payment succeeds but the account stays inactive → `technical` (activation is the requested fix).
+- A duplicate charge needs investigation or explanation → `billing`.
+- The user explicitly asks for the extra money to be returned → `refund`.
+- A parcel is missing or delayed and the user asks where it is → `shipping`.
+- A parcel is damaged and the user explicitly asks for money back → `refund`.
+- A payment or checkout page crashes → `technical`, even though payment terms appear.
+
+Choose urgency from impact and time pressure, independently of team:
+- `high`: active service outage affecting users, severe business interruption, suspected account compromise, active data loss, or a hard deadline with a concrete consequence.
+- `medium`: a real obstacle without critical impact or an imminent deadline.
+- `low`: general questions, routine information, suggestions, minor cosmetic issues, or non-urgent feedback.
+
+Do not label a message high solely because it contains “now”, “today”, “tomorrow”, “urgent”, an exclamation mark, or a payment/refund/error keyword. A routine question such as “What is the minimum order amount right now?” is low. “Not urgent at all; the tooltip is slightly clipped” is low. A hard deadline matters only when the text explains the consequence or the service is already critically blocked. Do not invent impact that is not stated.
+
+Before finalizing each record, internally verify:
+1. What single action does the user want support to take?
+2. Which one team owns that action?
+3. What concrete impact or deadline makes the urgency low, medium, or high?
+4. Is any urgency phrase negated (for example, “not urgent” or “فوری نیست”)?
+5. Would the same urgency label still make sense if the team name were hidden?
+
+Never inflate urgency or force a team label to satisfy distribution quotas. If a target quota conflicts with a natural, coherent example, rewrite the scenario rather than distort the label.
+
 ## Exact distribution targets (500 records total)
 
 Language:
