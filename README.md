@@ -22,9 +22,11 @@ The first milestone establishes a reproducible data pipeline. No model-quality o
 Requires Python 3.11 or newer.
 
 ```bash
-python -m data_factory.dataset_builder --count 120 --output data/generated/starter.jsonl --seed 42
+python -m data_factory.dataset_builder --count 40 --output data/generated/starter.jsonl --seed 42
 python -m data_factory.dataset_builder --validate data/generated/starter.jsonl
 ```
+
+The initial scenario bank contains 40 distinct starter templates. The generator refuses to oversample it; expand and review scenarios before generating a larger corpus.
 
 Generated examples are marked `source: synthetic` and `validation_status: rule_checked`. Automated checks catch malformed records and obvious contradictions; they do not prove semantic correctness. Human review is required before training.
 
