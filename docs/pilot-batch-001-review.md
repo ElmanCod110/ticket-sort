@@ -53,6 +53,21 @@ The 64 multiple-topic and 55 mismatch counts are review workload indicators, not
 5. For future generated batches, use the updated prompt and rerun structural validation, duplicate checks, and semantic triage.
 6. Maintain an independent, human-labeled evaluation set. This synthetic pilot must not become the final test set.
 
+## Second audit after rule refinement
+
+The revised code was run by GitHub Actions against the same unchanged 500-record source file:
+
+| Measure | Initial audit | Revised audit |
+|---|---:|---:|
+| Records flagged | 172 | 165 |
+| Records without flags | 328 | 335 |
+| High urgency without configured signal | 71 | 68 |
+| Low urgency with high signal | 6 | 0 |
+| Multiple team topics | 64 | 65 |
+| Team signal mismatch | 55 | 54 |
+
+The revised rules removed the six observed low-urgency conflicts, including the negated phrase “not urgent” and routine uses of “الان”. They also recognized several additional impact/deadline patterns. The remaining high-urgency flags are not automatically incorrect; examples still include urgent cases whose wording is not yet represented in the phrase list. Team-topic counts can rise or fall as language coverage changes and remain triage signals only.
+
 ## Important limitation
 
 The revised heuristic audit is still a keyword-based triage tool. It can miss semantic errors and can still produce false positives, especially for Persian/Arabic script overlap and multi-topic messages. A clean audit report is not evidence that a record is correct.
