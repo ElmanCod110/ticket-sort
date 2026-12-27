@@ -49,6 +49,8 @@ The first review pass exposed two important weaknesses in the initial rules:
 
 The audit rules now include additional multilingual impact/deadline patterns, ignore a bare temporal “now”, and recognize common negated-urgency phrases. Focused regression tests cover these cases. Team-topic flags remain deliberately conservative: incidental payment, account, invoice, or delivery words can coexist with a different primary requested outcome.
 
+A second CI run after the rule update, using the same unchanged source batch, reported 165 flagged records and 335 without flags. The low-urgency/high-signal conflict count fell from 6 to 0; high-urgency records without a configured signal fell from 71 to 68. Multiple-topic and team-mismatch counts remained 65 and 54 respectively. This is a modest reduction in heuristic noise, not proof of improved label accuracy. The remaining 68 high-urgency flags still require human review, and the rule set should not be expanded simply to force a zero-flag report.
+
 For interpretation examples and the review workflow, see [pilot batch 001 review notes](pilot-batch-001-review.md).
 
 ## Human review
