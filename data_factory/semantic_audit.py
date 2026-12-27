@@ -40,7 +40,7 @@ HIGH_TERMS = (
 )
 
 NEGATED_URGENCY = (
-    re.compile(r"\bnot\s+(?:at\s+all\s+)?(?:urgent|critical|an emergency)\b", re.I),
+    re.compile(r"\bnot\s+(?:(?:at\s+all\s+)?(?:urgent|critical|an emergency)|(?:urgent|critical)\s+at\s+all)\b", re.I),
     re.compile(r"\bnon[- ]urgent\b", re.I),
     re.compile(r"فوری\s+نیست|اصلاً\s+فوری\s+نیست"),
     re.compile(r"غير\s+عاجل|ليس\s+عاجلاً|مو\s+مستعجل"),
