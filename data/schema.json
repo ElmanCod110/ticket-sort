@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ticket Sort labeled message",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "text", "language", "team", "urgency", "source", "generator_version", "validation_status", "scenario_id"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "text": {"type": "string", "minLength": 1},
+    "language": {"enum": ["fa", "en", "ar", "mixed"]},
+    "team": {"enum": ["billing", "technical", "refund", "shipping", "account", "other"]},
+    "urgency": {"enum": ["low", "medium", "high"]},
+    "source": {"enum": ["synthetic", "real"]},
+    "generator_version": {"type": "string", "minLength": 1},
+    "validation_status": {"enum": ["rule_checked", "human_reviewed", "rejected"]},
+    "scenario_id": {"type": "string", "minLength": 1},
+    "reviewer": {"type": ["string", "null"]}
+  }
+}
