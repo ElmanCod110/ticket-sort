@@ -1,5 +1,7 @@
 # Ticket Sort
 
+[GitHub repository](https://github.com/ElmanCod110/ticket-sort)
+
 Ticket Sort is an offline, multilingual text-classification engine for routing social-media comments and customer-support messages.
 
 It predicts two independent labels:
@@ -37,4 +39,4 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-See [docs/data-labeling.md](docs/data-labeling.md) for annotation rules and [docs/dataset-design.md](docs/dataset-design.md) for quality and split requirements.
+See [docs/data-labeling.md](docs/data-labeling.md) for annotation rules, [docs/dataset-design.md](docs/dataset-design.md) for quality and split requirements, and [docs/semantic-audit.md](docs/semantic-audit.md) for candidate-review tooling.
