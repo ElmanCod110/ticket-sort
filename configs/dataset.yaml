@@ -1,0 +1,17 @@
+schema_version: "1.0"
+default_seed: 42
+default_count: 40
+supported_languages:
+  - fa
+  - en
+  - ar
+  - mixed
+splits:
+  train: 0.8
+  validation: 0.1
+  test: 0.1
+split_grouping: scenario_id
+synthetic_data_policy:
+  allowed_for_bootstrap: true
+  allowed_as_final_test_set: false
+  require_human_review_before_training: true
