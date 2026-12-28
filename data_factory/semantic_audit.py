@@ -9,15 +9,43 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
-# These are deliberately broad review signals, not a complete multilingual lexicon.
+# Broad multilingual review signals, not a complete semantic lexicon.
 TEAM_TERMS = {
     "billing": ("پرداخت", "فاکتور", "تراکنش", "مبلغ", "شارژ", "اشتراک", "invoice", "payment", "charged", "billing", "فاتورة", "دفع", "مبلغ"),
-    "technical": ("خطا", "ارور", "کرش", "هنگ", "باز نمی", "کار نمی", "باگ", "error", "crash", "bug", "broken", "down", "timeout", "خطأ", "تعطل", "لا يعمل"),
+    "technical": ("خطا", "ارور", "کرش", "هنگ", "باز نمی", "کار نمی", "باگ", "error", "crash", "bug", "broken", "down", "timeout", "خطأ", "تعطل", "لا يعمل", "خربان", "يفشل"),
     "refund": ("بازگشت وجه", "برگشت پول", "عودت", "استرداد", "refund", "money back", "استرجاع", "إرجاع المبلغ"),
     "shipping": ("ارسال", "مرسوله", "تحویل", "رهگیری", "بسته", "پست", "delivery", "shipment", "tracking", "parcel", "شحن", "توصيل", "طرد"),
-    "account": ("رمز", "پسورد", "ورود", "حساب", "پروفایل", "ایمیل", "login", "password", "account", "profile", "حساب", "كلمة المرور", "تسجيل الدخول"),
+    "account": ("رمز", "پسورد", "ورود", "حساب", "پروفایل", "ایمیل", "login", "password", "account", "profile", "كلمة المرور", "تسجيل الدخول"),
 }
-HIGH_TERMS = ("فوری", "الان", "همه کاربرا", "کارمون خوابیده", "ضرر", "urgent", "asap", "right now", "work has stopped", "عاجل", "فورا", "متوقف")
+
+# Avoid treating a bare temporal word (e.g. "الان") as urgency. Include
+# impact/deadline patterns that the first pilot showed were being missed.
+HIGH_TERMS = (
+    "فوری", "اورژانسی", "هرچه سریع", "در اسرع وقت", "بلافاصله",
+    "urgent", "asap", "immediately", "emergency", "critical",
+    "right now", "work has stopped", "all users", "everyone is locked out",
+    "everything is down", "business is down", "losing sales", "we are losing",
+    "no one can", "nobody can", "can't access", "cannot access",
+    "deadline is today", "finance deadline", "before end of day",
+    "doors open in", "starts in", "tomorrow morning", "service will be shut off",
+    "account shuts off", "unauthorized access", "hacked", "stolen",
+    "data leak", "data loss", "halt the", "stop the background job",
+    "عاجل", "فورا", "على الفور", "كل العملاء", "قاعدين نخسر",
+    "كل شيء متوقف", "العمل متوقف", "قبل نهاية اليوم", "بكرة الصبح",
+    "غدا صباحا", "بعد نصف ساعة", "اختراق", "تم اختراق", "إيقاف الخدمة",
+    "همه کاربران", "همه کاربرا", "کارمون خوابیده", "در حال از دست دادن",
+    "از دسترس خارج", "دسترسی ندارند", "داره از بین میره", "داده‌ها پاک",
+    "اطلاعات حذف", "مهلت امروز", "ددلاین امروز", "تا چند ساعت دیگه",
+    "تا فردا", "افتتاحیه فردا", "جلسه ... دیگه",
+)
+
+NEGATED_URGENCY = (
+    re.compile(r"\bnot\s+(?:(?:at\s+all\s+)?(?:urgent|critical|an emergency)|(?:urgent|critical)\s+at\s+all)\b", re.I),
+    re.compile(r"\bnon[- ]urgent\b", re.I),
+    re.compile(r"فوری\s+نیست|اصلاً\s+فوری\s+نیست"),
+    re.compile(r"غير\s+عاجل|ليس\s+عاجلاً|مو\s+مستعجل"),
+)
+
 ARABIC_SCRIPT = re.compile(r"[\u0600-\u06ff]")
 LATIN_SCRIPT = re.compile(r"[A-Za-z]")
 EMAIL = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b")
@@ -29,14 +57,44 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _contains_term(value: str, term: str) -> bool:
+    """Match a whole word/phrase so short signals cannot fire inside other words."""
+    normalized_term = _normalize(term).replace("\u200c", " ")
+    pattern = rf"(?<!\w){re.escape(normalized_term)}(?!\w)"
+    return re.search(pattern, value) is not None
+
+
 def _team_hits(text: str) -> set[str]:
-    value = _normalize(text)
-    return {team for team, terms in TEAM_TERMS.items() if any(term.casefold() in value for term in terms)}
+    value = _normalize(text).replace("\u200c", " ")
+    return {
+        team
+        for team, terms in TEAM_TERMS.items()
+        if any(_contains_term(value, term) for term in terms)
+    }
+
+
+def _has_high_signal(value: str) -> bool:
+    matched = any(term.casefold() in value for term in HIGH_TERMS)
+    if not matched:
+        return False
+    # A negated phrase such as "not urgent at all" must not count as a
+    # positive urgency signal. Independent impact phrases still count.
+    if any(pattern.search(value) for pattern in NEGATED_URGENCY):
+        non_urgency_impact = (
+            "all users", "everything is down", "business is down", "losing sales",
+            "no one can", "nobody can", "unauthorized access", "hacked", "stolen",
+            "data leak", "data loss", "work has stopped", "کل مشتریان",
+            "كل العملاء", "قاعدين نخسر", "اختراق", "همه کاربران", "کارمون خوابیده",
+            "از دسترس خارج", "اطلاعات حذف",
+        )
+        return any(term in value for term in non_urgency_impact)
+    return True
 
 
 def audit_records(records: list[dict[str, Any]], similarity_threshold: float = 0.88) -> dict[str, Any]:
     """Return review flags and aggregate counts without changing labels or source records."""
     flagged: dict[str, list[dict[str, str]]] = {}
+
     def flag(record: dict[str, Any], code: str, detail: str, severity: str = "review") -> None:
         flagged.setdefault(str(record.get("id", "unknown")), []).append(
             {"code": code, "severity": severity, "detail": detail}
@@ -57,12 +115,12 @@ def audit_records(records: list[dict[str, Any]], similarity_threshold: float = 0
             if assigned == "other" or assigned in TEAM_TERMS:
                 flag(record, "team_signal_mismatch", f"Text contains {detected} indicators but is labeled {assigned!r}; review the main request.")
 
-        high_signal = any(term.casefold() in value for term in HIGH_TERMS)
+        high_signal = _has_high_signal(value)
         urgency = record.get("urgency")
         if urgency == "low" and high_signal:
-            flag(record, "low_with_high_urgency_signal", "Low urgency conflicts with an explicit urgency/impact phrase.")
+            flag(record, "low_with_high_urgency_signal", "Low urgency conflicts with a configured urgency/critical-impact phrase.")
         elif urgency == "high" and not high_signal:
-            flag(record, "high_without_explicit_signal", "No configured explicit high-urgency phrase found; verify stated impact. Absence of a phrase does not prove low urgency.")
+            flag(record, "high_without_explicit_signal", "No configured explicit urgency or critical-impact pattern found; verify stated impact. Absence of a phrase does not prove low urgency.")
 
         has_arabic_script = bool(ARABIC_SCRIPT.search(text))
         has_latin_script = bool(LATIN_SCRIPT.search(text))
