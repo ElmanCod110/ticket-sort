@@ -1,0 +1,5 @@
+# Colab runtime already includes a compatible PyTorch build; do not replace it.
+transformers>=4.45,<5
+scikit-learn>=1.4,<2
+numpy>=1.26,<3
+sentencepiece>=0.2

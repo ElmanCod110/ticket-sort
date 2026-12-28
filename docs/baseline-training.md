@@ -12,13 +12,15 @@ This is still synthetic data screened by AI. It may be used for a first engineer
 
 ## Run in Google Colab
 
+A ready-to-run notebook is available at [notebooks/ticket_sort_baseline_training.ipynb](../notebooks/ticket_sort_baseline_training.ipynb). Open it in Google Colab, choose a GPU runtime, and run the cells from top to bottom. The notebook packages the checkpoint for download.
+
+
 Use a GPU runtime if available. Clone the repository and install the separate training dependencies:
 
 ```bash
 !git clone https://github.com/ElmanCod110/ticket-sort.git
 %cd ticket-sort
-!pip install -r requirements-dev.txt
-!pip install -r requirements-train.txt
+!pip install -r requirements-colab.txt
 ```
 
 Prepare the bootstrap dataset:

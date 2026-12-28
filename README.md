@@ -40,6 +40,6 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-For the first multilingual two-head model baseline and the separate human-evaluation workflow, see [docs/baseline-training.md](docs/baseline-training.md). Training dependencies are listed separately in `requirements-train.txt` and are not needed by the offline runtime.
+For the first multilingual two-head model baseline and the separate human-evaluation workflow, see [docs/baseline-training.md](docs/baseline-training.md). The [Google Colab notebook](notebooks/ticket_sort_baseline_training.ipynb) runs the first training experiment without local setup. Training dependencies are listed separately in `requirements-train.txt` and are not needed by the offline runtime.
 
 See [docs/data-labeling.md](docs/data-labeling.md) for annotation rules, [docs/dataset-design.md](docs/dataset-design.md) for quality and split requirements, [docs/semantic-audit.md](docs/semantic-audit.md) for heuristic triage, and [docs/ai-assisted-screening.md](docs/ai-assisted-screening.md) for the low-touch independent AI screening workflow.
