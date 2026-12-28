@@ -31,7 +31,7 @@ python -m data_factory.dataset_builder --validate data/generated/starter.jsonl
 
 The initial scenario bank contains 40 distinct starter templates. The generator refuses to oversample it; expand and review scenarios before generating a larger corpus.
 
-Generated examples are marked `source: synthetic` and `validation_status: rule_checked`. Automated checks catch malformed records and obvious contradictions; they do not prove semantic correctness. Human review is required before training.
+Generated examples are marked `source: synthetic` and `validation_status: rule_checked`. Automated checks catch malformed records and obvious contradictions; they do not prove semantic correctness.
 
 ## Development
 
@@ -39,5 +39,7 @@ Generated examples are marked `source: synthetic` and `validation_status: rule_c
 python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
+
+For the first multilingual two-head model baseline and the separate human-evaluation workflow, see [docs/baseline-training.md](docs/baseline-training.md). Training dependencies are listed separately in `requirements-train.txt` and are not needed by the offline runtime.
 
 See [docs/data-labeling.md](docs/data-labeling.md) for annotation rules, [docs/dataset-design.md](docs/dataset-design.md) for quality and split requirements, [docs/semantic-audit.md](docs/semantic-audit.md) for heuristic triage, and [docs/ai-assisted-screening.md](docs/ai-assisted-screening.md) for the low-touch independent AI screening workflow.
