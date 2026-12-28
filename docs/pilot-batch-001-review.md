@@ -68,6 +68,8 @@ The revised code was run by GitHub Actions against the same unchanged 500-record
 
 The revised rules removed the six observed low-urgency conflicts, including the negated phrase “not urgent” and routine uses of “الان”. They also recognized several additional impact/deadline patterns. The remaining high-urgency flags are not automatically incorrect; examples still include urgent cases whose wording is not yet represented in the phrase list. Team-topic counts can rise or fall as language coverage changes and remain triage signals only.
 
+A follow-up code review found a concrete substring false positive: the short Persian technical signal “هنگ” also appears inside “هماهنگ” (“coordinate”), incorrectly marking routine coordination messages as technical. The team matcher now uses whole-word/phrase boundaries, with regression tests for Persian “هماهنگ”, a standalone “هنگ”, and English “download” versus “down”.
+
 ## Important limitation
 
 The revised heuristic audit is still a keyword-based triage tool. It can miss semantic errors and can still produce false positives, especially for Persian/Arabic script overlap and multi-topic messages. A clean audit report is not evidence that a record is correct.
