@@ -6,7 +6,7 @@ TEAMS = {"billing", "technical", "refund", "shipping", "account", "other"}
 URGENCIES = {"low", "medium", "high"}
 LANGUAGES = {"fa", "en", "ar", "mixed"}
 SOURCES = {"synthetic", "real"}
-STATUSES = {"rule_checked", "human_reviewed", "rejected"}
+STATUSES = {"pending_review", "rule_checked", "human_reviewed", "rejected"}
 URGENT_MARKERS = ("فوری", "همه کاربرا", "کارمون خوابیده", "ضرر", "الان", "asap", "urgent", "everyone", "work has stopped", "عاجل", "متوقف")
 
 
@@ -30,6 +30,6 @@ def validate_record(record: Mapping[str, object]) -> list[str]:
         normalized = text.casefold()
         if record.get("urgency") == "low" and any(marker in normalized for marker in URGENT_MARKERS):
             errors.append("low urgency conflicts with an explicit high-urgency marker")
-        if record.get("source") == "real" and record.get("validation_status") == "rule_checked":
+        if record.get("source") == "real" and record.get("validation_status") in {"pending_review", "rule_checked"}:
             errors.append("real records require human review before being marked usable")
     return errors
