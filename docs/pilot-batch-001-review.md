@@ -59,17 +59,21 @@ The revised code was run by GitHub Actions against the same unchanged 500-record
 
 | Measure | Initial audit | Revised audit |
 |---|---:|---:|
-| Records flagged | 172 | 165 |
-| Records without flags | 328 | 335 |
+| Records flagged | 172 | 126 |
+| Records without flags | 328 | 374 |
 | High urgency without configured signal | 71 | 68 |
 | Low urgency with high signal | 6 | 0 |
-| Multiple team topics | 64 | 65 |
-| Team signal mismatch | 55 | 54 |
+| Multiple team topics | 64 | 31 |
+| Team signal mismatch | 55 | 36 |
 
 The revised rules removed the six observed low-urgency conflicts, including the negated phrase “not urgent” and routine uses of “الان”. They also recognized several additional impact/deadline patterns. The remaining high-urgency flags are not automatically incorrect; examples still include urgent cases whose wording is not yet represented in the phrase list. Team-topic counts can rise or fall as language coverage changes and remain triage signals only.
 
-A follow-up code review found a concrete substring false positive: the short Persian technical signal “هنگ” also appears inside “هماهنگ” (“coordinate”), incorrectly marking routine coordination messages as technical. The team matcher now uses whole-word/phrase boundaries, with regression tests for Persian “هماهنگ”, a standalone “هنگ”, and English “download” versus “down”.
+The final CI artifact for the whole-word matcher reports 126 flagged records and 374 without flags. Its flag counts are 68 high-urgency-without-configured-signal, 31 multiple-team-topics, and 36 team-signal-mismatch. Counts overlap; they are flags, not unique records. A follow-up code review found a substring false positive: the short Persian technical signal “هنگ” also appears inside “هماهنگ” (“coordinate”). The team matcher was updated to use whole-word/phrase boundaries, with regression tests for Persian “هماهنگ”, standalone “هنگ”, and English “download” versus “down”.
 
 ## Important limitation
 
 The revised heuristic audit is still a keyword-based triage tool. It can miss semantic errors and can still produce false positives, especially for Persian/Arabic script overlap and multi-topic messages. A clean audit report is not evidence that a record is correct.
+
+## Independent AI screening
+
+A separate AI screening handoff is documented in [AI-assisted candidate screening](ai-assisted-screening.md). It checks all 500 candidates in a fresh model session. Only high-confidence (at least 0.95) confirmations that agree with both original labels can receive the ai_confirmed status. Corrections are not silently applied; uncertain or corrected candidates remain quarantined. This is a synthetic-data quality gate, not human ground truth.
