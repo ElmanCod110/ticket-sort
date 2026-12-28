@@ -38,7 +38,7 @@ jobs:
             /tmp/pilot_batch_001_review_queue.jsonl
           if-no-files-found: error
       - name: Apply independent AI screening decisions
-        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl', 'data/incoming/gemini/pilot_batch_001_ai_review.jsonl') != ''
+        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl') != '' && hashFiles('data/incoming/gemini/pilot_batch_001_ai_review.jsonl') != ''
         run: |
           python -m data_factory.ai_review \
             --input data/incoming/gemini/pilot_batch_001.jsonl \
@@ -46,7 +46,7 @@ jobs:
             --output /tmp/pilot_batch_001_ai_screened.jsonl \
             --summary /tmp/pilot_batch_001_ai_screening_summary.json
       - name: Upload AI screening results
-        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl', 'data/incoming/gemini/pilot_batch_001_ai_review.jsonl') != ''
+        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl') != '' && hashFiles('data/incoming/gemini/pilot_batch_001_ai_review.jsonl') != ''
         uses: actions/upload-artifact@v4
         with:
           name: pilot-batch-001-ai-screening
