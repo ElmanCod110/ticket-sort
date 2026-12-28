@@ -21,3 +21,19 @@ jobs:
         run: |
           python -m data_factory.dataset_builder --count 40 --output /tmp/ticket-sort-smoke.jsonl
           python -m data_factory.dataset_builder --validate /tmp/ticket-sort-smoke.jsonl
+      - name: Audit Gemini pilot candidates
+        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl') != ''
+        run: |
+          python -m data_factory.semantic_audit \
+            --input data/incoming/gemini/pilot_batch_001.jsonl \
+            --report /tmp/pilot_batch_001_audit.json \
+            --review-queue /tmp/pilot_batch_001_review_queue.jsonl
+      - name: Upload semantic audit results
+        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-batch-001-semantic-audit
+          path: |
+            /tmp/pilot_batch_001_audit.json
+            /tmp/pilot_batch_001_review_queue.jsonl
+          if-no-files-found: error
