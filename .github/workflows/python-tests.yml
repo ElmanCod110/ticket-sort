@@ -22,14 +22,14 @@ jobs:
           python -m data_factory.dataset_builder --count 40 --output /tmp/ticket-sort-smoke.jsonl
           python -m data_factory.dataset_builder --validate /tmp/ticket-sort-smoke.jsonl
       - name: Audit Gemini pilot candidates
-        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl') != ''
+        if: hashFiles('data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl') != ''
         run: |
           python -m data_factory.semantic_audit \
-            --input data/incoming/gemini/pilot_batch_001.jsonl \
+            --input data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl \
             --report /tmp/pilot_batch_001_audit.json \
             --review-queue /tmp/pilot_batch_001_review_queue.jsonl
       - name: Upload semantic audit results
-        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl') != ''
+        if: hashFiles('data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl') != ''
         uses: actions/upload-artifact@v4
         with:
           name: pilot-batch-001-semantic-audit
@@ -38,15 +38,15 @@ jobs:
             /tmp/pilot_batch_001_review_queue.jsonl
           if-no-files-found: error
       - name: Apply independent AI screening decisions
-        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl') != '' && hashFiles('data/incoming/gemini/pilot_batch_001_ai_review.jsonl') != ''
+        if: hashFiles('data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl') != '' && hashFiles('data/incoming/gemini/ticket_sort_pilot_001_ai_review.jsonl') != ''
         run: |
           python -m data_factory.ai_review \
-            --input data/incoming/gemini/pilot_batch_001.jsonl \
-            --decisions data/incoming/gemini/pilot_batch_001_ai_review.jsonl \
+            --input data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl \
+            --decisions data/incoming/gemini/ticket_sort_pilot_001_ai_review.jsonl \
             --output /tmp/pilot_batch_001_ai_screened.jsonl \
             --summary /tmp/pilot_batch_001_ai_screening_summary.json
       - name: Upload AI screening results
-        if: hashFiles('data/incoming/gemini/pilot_batch_001.jsonl') != '' && hashFiles('data/incoming/gemini/pilot_batch_001_ai_review.jsonl') != ''
+        if: hashFiles('data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl') != '' && hashFiles('data/incoming/gemini/ticket_sort_pilot_001_ai_review.jsonl') != ''
         uses: actions/upload-artifact@v4
         with:
           name: pilot-batch-001-ai-screening
