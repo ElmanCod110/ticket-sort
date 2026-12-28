@@ -3,17 +3,128 @@
   "title": "Ticket Sort labeled message",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "text", "language", "team", "urgency", "source", "generator_version", "validation_status", "scenario_id"],
+  "required": [
+    "id",
+    "text",
+    "language",
+    "team",
+    "urgency",
+    "source",
+    "generator_version",
+    "validation_status",
+    "scenario_id"
+  ],
   "properties": {
-    "id": { "type": "string", "minLength": 1 },
-    "text": { "type": "string", "minLength": 1 },
-    "language": { "enum": ["fa", "en", "ar", "mixed"] },
-    "team": { "enum": ["billing", "technical", "refund", "shipping", "account", "other"] },
-    "urgency": { "enum": ["low", "medium", "high"] },
-    "source": { "enum": ["synthetic", "real"] },
-    "generator_version": { "type": "string", "minLength": 1 },
-    "validation_status": { "enum": ["pending_review", "rule_checked", "human_reviewed", "rejected"] },
-    "scenario_id": { "type": "string", "minLength": 1 },
-    "reviewer": { "type": ["string", "null"] }
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "enum": [
+        "fa",
+        "en",
+        "ar",
+        "mixed"
+      ]
+    },
+    "team": {
+      "enum": [
+        "billing",
+        "technical",
+        "refund",
+        "shipping",
+        "account",
+        "other"
+      ]
+    },
+    "urgency": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "source": {
+      "enum": [
+        "synthetic",
+        "real"
+      ]
+    },
+    "generator_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "validation_status": {
+      "enum": [
+        "pending_review",
+        "rule_checked",
+        "human_reviewed",
+        "rejected",
+        "ai_confirmed",
+        "needs_review"
+      ]
+    },
+    "scenario_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ai_review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "proposed_team",
+        "proposed_urgency",
+        "confidence",
+        "rationale"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "confirm",
+            "correct",
+            "reject",
+            "uncertain"
+          ]
+        },
+        "proposed_team": {
+          "enum": [
+            "billing",
+            "technical",
+            "refund",
+            "shipping",
+            "account",
+            "other"
+          ]
+        },
+        "proposed_urgency": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    }
   }
 }
