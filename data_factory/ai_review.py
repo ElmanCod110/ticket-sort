@@ -32,7 +32,8 @@ def screen_records(source: list[dict[str, Any]], reviews: list[dict[str, Any]], 
     for review in reviews:
         if set(review) != REVIEW_KEYS: raise ValueError("Each AI decision must contain exactly: " + ", ".join(sorted(REVIEW_KEYS)))
         record_id = review["id"]
-        if not isinstance(record_id, str) or record_id in review_by_id: raise ValueError(f"Missing or duplicate review id: {record_id!r}")
+        if not isinstance(record_id, str) or not record_id: raise ValueError("Every AI decision must have a non-empty string id.")
+        if record_id in review_by_id: raise ValueError(f"Duplicate review id: {record_id}")
         if record_id not in source_by_id: raise ValueError(f"AI review contains unknown id: {record_id}")
         if review["decision"] not in DECISIONS: raise ValueError(f"Invalid decision for {record_id}: {review['decision']!r}")
         if review["team"] not in TEAMS or review["urgency"] not in URGENCIES: raise ValueError(f"Invalid proposed labels for {record_id}")
