@@ -57,9 +57,20 @@ def _normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _contains_term(value: str, term: str) -> bool:
+    """Match a whole word/phrase so short signals cannot fire inside other words."""
+    normalized_term = _normalize(term).replace("\\u200c", " ")
+    pattern = rf"(?<!\\w){re.escape(normalized_term)}(?!\\w)"
+    return re.search(pattern, value) is not None
+
+
 def _team_hits(text: str) -> set[str]:
-    value = _normalize(text)
-    return {team for team, terms in TEAM_TERMS.items() if any(term.casefold() in value for term in terms)}
+    value = _normalize(text).replace("\\u200c", " ")
+    return {
+        team
+        for team, terms in TEAM_TERMS.items()
+        if any(_contains_term(value, term) for term in terms)
+    }
 
 
 def _has_high_signal(value: str) -> bool:
