@@ -97,3 +97,39 @@ def test_near_duplicate_pair_is_flagged_on_both_records():
 def test_mixed_language_requires_both_scripts():
     report = audit_records([record(language="mixed", text="This is only English text.")])
     assert "mixed_language_unconfirmed" in codes(report)
+
+
+def test_persian_hamahanegi_does_not_match_hang_signal_inside_word():
+    report = audit_records([
+        record(
+            text="برای دعوت از مدیر به عنوان مهمان در پادکست با چه بخشی هماهنگ کنیم؟",
+            language="fa",
+            team="other",
+            urgency="low",
+        )
+    ])
+    assert report["records_flagged"] == 0
+
+
+def test_standalone_persian_hang_signal_still_matches():
+    report = audit_records([
+        record(
+            text="اپلیکیشن هنگام باز کردن صفحه هنگ می‌کند.",
+            language="fa",
+            team="technical",
+            urgency="medium",
+        )
+    ])
+    assert report["records_flagged"] == 0
+
+
+def test_english_down_signal_does_not_match_download():
+    report = audit_records([
+        record(
+            text="Where can I download the monthly statement?",
+            language="en",
+            team="billing",
+            urgency="low",
+        )
+    ])
+    assert report["records_flagged"] == 0
