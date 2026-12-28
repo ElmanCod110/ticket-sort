@@ -45,6 +45,21 @@ jobs:
             --decisions data/incoming/gemini/ticket_sort_pilot_001_ai_review.jsonl \
             --output /tmp/pilot_batch_001_ai_screened.jsonl \
             --summary /tmp/pilot_batch_001_ai_screening_summary.json
+      - name: Prepare baseline bootstrap dataset
+        if: hashFiles('data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl') != '' && hashFiles('data/incoming/gemini/ticket_sort_pilot_001_ai_review.jsonl') != ''
+        run: |
+          python -m training.prepare \
+            --source data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl \
+            --decisions data/incoming/gemini/ticket_sort_pilot_001_ai_review.jsonl \
+            --output /tmp/ticket_sort_train.jsonl \
+            --manifest /tmp/ticket_sort_train_manifest.json
+      - name: Upload baseline preparation manifest
+        if: hashFiles('data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl') != '' && hashFiles('data/incoming/gemini/ticket_sort_pilot_001_ai_review.jsonl') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-sort-baseline-data-manifest
+          path: /tmp/ticket_sort_train_manifest.json
+          if-no-files-found: error
       - name: Upload AI screening results
         if: hashFiles('data/incoming/gemini/ticket_sort_gemini_pilot_001.jsonl') != '' && hashFiles('data/incoming/gemini/ticket_sort_pilot_001_ai_review.jsonl') != ''
         uses: actions/upload-artifact@v4
