@@ -10,7 +10,7 @@ Each JSONL line is one independent message. The canonical field contract is in [
 - `team`, `urgency`: independent classification targets
 - `source`: `synthetic` or `real`
 - `generator_version`: synthetic provenance
-- `validation_status`: `rule_checked`, `human_reviewed`, or `rejected`
+- `validation_status`: `pending_review`, `rule_checked`, `human_reviewed`, or `rejected`
 - `scenario_id`: scenario family for leakage-safe splitting
 - `reviewer`: optional reviewer identifier, otherwise null
 

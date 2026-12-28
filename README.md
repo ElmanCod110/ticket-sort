@@ -1,5 +1,7 @@
 # Ticket Sort
 
+[GitHub repository](https://github.com/ElmanCod110/ticket-sort)
+
 Ticket Sort is an offline, multilingual text-classification engine for routing social-media comments and customer-support messages.
 
 It predicts two independent labels:
@@ -15,7 +17,8 @@ The first milestone establishes a reproducible data pipeline. No model-quality o
 - Runtime inference is intended to work fully offline.
 - Team and urgency are separate classification tasks. Urgency must not be inferred from team.
 - Synthetic data is useful for bootstrapping and tests, not a substitute for independently labeled real-world evaluation data.
-- Ambiguous or low-confidence predictions should be routed for human review.
+- Synthetic candidates can receive a separate AI screening pass; uncertain or conflicting labels remain quarantined.
+- AI-screened synthetic data is not a substitute for an independently human-labeled evaluation set.
 
 ## Generate a starter dataset
 
@@ -37,4 +40,4 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-See [docs/data-labeling.md](docs/data-labeling.md) for annotation rules and [docs/dataset-design.md](docs/dataset-design.md) for quality and split requirements.
+See [docs/data-labeling.md](docs/data-labeling.md) for annotation rules, [docs/dataset-design.md](docs/dataset-design.md) for quality and split requirements, [docs/semantic-audit.md](docs/semantic-audit.md) for heuristic triage, and [docs/ai-assisted-screening.md](docs/ai-assisted-screening.md) for the low-touch independent AI screening workflow.
